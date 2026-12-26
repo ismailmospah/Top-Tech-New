@@ -2,39 +2,76 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo \"no install needed\"",
-  "buildCommand": "echo \"static site — no build\"",
-  "outputDirectory": ".",
-  "redirects": [
+  "buildCommand": "echo \"static site, public/ is already built\"",
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
     {
-      "source": "/index.html",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/contact.html",
-      "destination": "/contact",
-      "permanent": true
-    },
-    {
-      "source": "/ar/index.html",
-      "destination": "/ar",
-      "permanent": true
-    },
-    {
-      "source": "/ar/contact/index.html",
-      "destination": "/ar/contact",
-      "permanent": true
-    },
-    {
-      "source": "/articles/index.html",
-      "destination": "/articles",
-      "permanent": true
-    },
-    {
-      "source": "/ar/articles/index.html",
-      "destination": "/ar/articles",
-      "permanent": true
+      "source": "/assets/(video|preview|poster|strip|img|fonts|clients)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
     }
   ],
-  "trailingSlash": false
+  "redirects": [
+    {
+      "source": "/ar",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/ar/projects",
+      "destination": "/projects",
+      "permanent": false
+    },
+    {
+      "source": "/ar/contact",
+      "destination": "/contact",
+      "permanent": false
+    },
+    {
+      "source": "/ar/services",
+      "destination": "/#services",
+      "permanent": false
+    },
+    {
+      "source": "/ar/services/:p*",
+      "destination": "/#services",
+      "permanent": false
+    },
+    {
+      "source": "/ar/articles",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/ar/articles/:p*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/services",
+      "destination": "/en#services",
+      "permanent": false
+    },
+    {
+      "source": "/services/:p*",
+      "destination": "/en#services",
+      "permanent": false
+    },
+    {
+      "source": "/articles",
+      "destination": "/en",
+      "permanent": false
+    },
+    {
+      "source": "/articles/:p*",
+      "destination": "/en",
+      "permanent": false
+    }
+  ]
 }

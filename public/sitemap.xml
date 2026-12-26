@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.toptech.studio/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.toptech.studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.toptech.studio/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.toptech.studio/"/>
+  </url>
+  <url>
+    <loc>https://www.toptech.studio/en</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.toptech.studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.toptech.studio/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.toptech.studio/"/>
+  </url>
+  <url>
+    <loc>https://www.toptech.studio/projects</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.toptech.studio/projects"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.toptech.studio/en/projects"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.toptech.studio/projects"/>
+  </url>
+  <url>
+    <loc>https://www.toptech.studio/en/projects</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.toptech.studio/projects"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.toptech.studio/en/projects"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.toptech.studio/projects"/>
+  </url>
+  <url>
+    <loc>https://www.toptech.studio/contact</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.toptech.studio/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.toptech.studio/en/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.toptech.studio/contact"/>
+  </url>
+  <url>
+    <loc>https://www.toptech.studio/en/contact</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.toptech.studio/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.toptech.studio/en/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.toptech.studio/contact"/>
+  </url>
+</urlset>
