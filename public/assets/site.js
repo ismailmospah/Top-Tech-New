@@ -44,6 +44,34 @@
     });
   };
 
+  // one word pulled to a given width: kashida in Arabic, letter width in English
+  const words = new Map([...document.querySelectorAll('.kash')].map((n) => [n, { n, a: n.dataset.a, b: n.dataset.b, base: 0, last: null }]));
+  const fitWord = (l, target) => {
+    const box = l.n.parentNode, low = rtl ? 0 : 25; box.style.fontSize = '';
+    setLine(l, low); const w0 = l.n.offsetWidth;
+    if (w0 > target) box.style.fontSize = (parseFloat(getComputedStyle(box).fontSize) * target * 0.98) / w0 + 'px';
+    if (rtl) { setLine(l, 0); const w = l.n.offsetWidth; setLine(l, 20); const step = (l.n.offsetWidth - w) / 20; l.base = step > 0 ? Math.max(0, Math.floor((target - w) / step)) : 0; }
+    else { let lo = 25, hi = 151; for (let i = 0; i < 8; i++) { const m = (lo + hi) / 2; setLine(l, m); if (l.n.offsetWidth > target) hi = m; else lo = m; } l.base = lo; }
+    setLine(l, low);
+  };
+  const pull = (l, t) => setLine(l, rtl ? l.base * t : 25 + (l.base - 25) * t);
+
+  /* ------------------------------------------------ who we are: the character sits on the stretched line */
+  const who = $('who'), whoTop = $('whoTop'), whoGuy = $('whoGuy'), whoWord = words.get(whoTop.querySelector('.kash'));
+  let ends = [0, 0];
+  const layoutWho = () => {
+    fitWord(whoWord, whoTop.clientWidth - (rtl ? 0 : whoGuy.offsetWidth * 0.92));
+    if (rtl) ends = [whoWord.a, whoWord.b].map((x) => { whoWord.n.textContent = x; return whoWord.n.offsetWidth; });
+    whoWord.last = null; pull(whoWord, 0);
+  };
+  const drawWho = (sc) => {
+    const y = sc + H - who.offsetTop;
+    if (y < 0 || sc > who.offsetTop + who.offsetHeight) return;
+    const t = calm ? 1 : inOut(clamp((y / H - 0.18) / 0.72)); pull(whoWord, t);
+    const w = whoWord.n.offsetWidth, g = whoGuy.offsetWidth, x = rtl ? ends[0] + Math.max(0, w - ends[0] - ends[1]) / 2 - g / 2 : w - g * 0.04;
+    whoGuy.style.transform = `translateX(${rtl ? -x : x}px) rotate(${calm ? 0 : (1 - t) * (rtl ? 9 : -9)}deg)`;
+  };
+
   /* ------------------------------------------------ hero: the logo's play shape opens into the reel */
   const hero = $('hero'), word = $('word'), lens = $('lens'), tint = $('tint'), guy = $('guy'), copy = $('heroCopy'), bar = $('reelbar'), reel = $('reel');
   const wt = word.querySelector('.w-t'), wp = word.querySelector('.w-p');
@@ -75,14 +103,15 @@
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, cy: -1 };
   addEventListener('pointermove', (e) => { mouse.x = e.clientX / W - 0.5; mouse.y = e.clientY / H - 0.5; mouse.cy = e.clientY; }, { passive: true });
 
-  let t0 = 0;
+  let t0 = 0, lit = false;
   const drawHero = (sc, now) => {
     const p = clamp(sc / (hero.offsetHeight - H));
     const intro = calm ? 1 : clamp((now - t0) / 1100);
-    const pop = calm ? 1 : clamp(back(clamp((intro - 0.12) / 0.88)), 0, 1.2);
+    // the page already shows the reel's first frame inside the logo; the film takes over once it is really moving
+    if (!lit && (reel.currentTime > 0 || p > 0.004)) { lit = true; root.classList.add('lit'); }
     const e = inOut(span(p, 0.02, 0.72));
     const { w: bw, h: bh } = box, k0 = bh / SH, k1 = Math.max((3 * bw) / SW, (2.8 * bh) / SH);
-    const rs = (rest.h / bh) * Math.max(pop, 0.001);
+    const rs = rest.h / bh;
     // one continuous zoom: the layer scales up to full size first, after that only the shape keeps growing
     const size = k0 * rs * Math.pow(k1 / (k0 * rs), e), s = Math.min(1, size / k0), k = size / s;
     const m = inOut(clamp(e / (Math.log(1 / rs) / Math.log(k1 / (k0 * rs)))));
@@ -91,10 +120,9 @@
     lens.style.transform = `translate(${cx - (bw / 2) * s}px,${cy - (bh / 2) * s}px) scale(${s})`;
     lens.style.clipPath = e > 0.995 ? 'none' : shape(lx(k), ly(k), k);
     tint.style.opacity = 1 - span(e, 0.05, 0.5);
-    // letters start closed, the shape pushes them apart, then scroll throws them off stage
-    const shut = (1 - pop) * 190, away = Math.pow(e, 1.4) * 2600;
-    wt.setAttribute('transform', `translate(${shut - away} 0)`);
-    wp.setAttribute('transform', `translate(${-shut + away} 0)`);
+    const away = Math.pow(e, 1.4) * 2600;
+    wt.setAttribute('transform', `translate(${-away} 0)`);
+    wp.setAttribute('transform', `translate(${away} 0)`);
     word.style.opacity = 1 - span(e, 0.5, 0.75);
 
     const out = span(p, 0.02, 0.3);
@@ -235,25 +263,30 @@
   }, { threshold: 0.35 }).observe(services);
 
   /* ------------------------------------------------ process: one frame, five states */
+  const AT = [0, 1, 2, 2.5, 3], nums = [...$('nums').children];
   const proc = $('process'), lays = [...document.querySelectorAll('.lay')], steps = [...$('steps').children], wipe = $('wipe'), procV = $('procV'), frame = $('frame');
   const bars = D.wave.map((v) => { const b = el('i', '', $('wave')); b.style.setProperty('--h', Math.max(0.06, Math.pow(v, 2.6)).toFixed(2)); return b; });
+  const names = steps.map((s) => words.get(s.querySelector('.kash')));
+  const layoutProc = () => names.forEach((l) => fitWord(l, l.n.parentNode.clientWidth));
+  nums.forEach((b, i) => b.addEventListener('click', () => scrollTo({ top: proc.offsetTop + ((i + 0.3) / steps.length) * (proc.offsetHeight - H), behavior: calm ? 'auto' : 'smooth' })));
   let step = -1;
   const drawProc = (sc) => {
     const y = sc - proc.offsetTop;
     if (y < -H || y > proc.offsetHeight) return;
     if (!procV.src) procV.src = procV.dataset.src;
-    const q = clamp(y / (proc.offsetHeight - H)) * lays.length;
+    const q = clamp(y / (proc.offsetHeight - H)) * steps.length;
     const fw = frame.clientWidth; let edge = -1;
     lays.forEach((l, i) => {
       if (!i) return;
-      const t = inOut(span(q, i - 0.28, i + 0.12));
+      const t = inOut(span(q, AT[i] - 0.2, AT[i] + 0.12));
       l.style.clipPath = rtl ? `inset(0 0 0 ${(1 - t) * 100}%)` : `inset(0 ${(1 - t) * 100}% 0 0)`;
       if (t > 0 && t < 1) edge = t;
     });
     wipe.style.opacity = edge < 0 ? 0 : 1;
     if (edge >= 0) wipe.style.transform = `translateX(${(rtl ? 1 - edge : edge) * fw - 4}px)`;
-    const now = clamp(Math.floor(q + 0.1), 0, lays.length - 1);
-    if (now !== step) { step = now; steps.forEach((s, i) => s.classList.toggle('on', i === now)); if (now === 4) play(procV); else procV.pause(); }
+    const now = clamp(Math.floor(q + 0.1), 0, steps.length - 1);
+    if (now !== step) { step = now; proc.dataset.step = now; nums.forEach((b, i) => b.classList.toggle('on', i === now)); steps.forEach((s, i) => s.classList.toggle('on', i === now)); if (now === 3) play(procV); else procV.pause(); }
+    names.forEach((l, i) => { if (Math.abs(i - q + 0.5) < 1.2) pull(l, calm ? 1 : inOut(span(q, i - 0.12, i + 0.62))); });
     const said = sound.at('voice'), vo = (said === null ? span(q, 1.05, 1.85) : said) * bars.length;
     bars.forEach((b, i) => b.classList.toggle('on', i < vo));
   };
@@ -322,18 +355,18 @@
     else if (active >= 0 && inFront(work, y)) sound.cue('work' + active, D.projects[active].id, front(monitor));
     else if (cur >= 0 && servicesOn) sound.cue('key' + cur, 'k-' + D.services[cur].id, front($('screenV')));
     else if (step === 1 && inFront(proc, y)) sound.cue('voice', 'p-plan');
-    else if (step === 4 && inFront(proc, y)) sound.cue('motion', 'p-plan', () => procV);
+    else if (step === 3 && inFront(proc, y)) sound.cue('motion', 'p-plan', () => procV);
     else sound.cue(null);
   };
 
   const sections = [...document.querySelectorAll('main>section')];
   let sc = scrollY;
-  const layout = () => { measure(); layoutOwn(); layoutWork(); fitLines(); placeGuy(); };
+  const layout = () => { measure(); layoutOwn(); layoutWork(); fitLines(); placeGuy(); layoutWho(); layoutProc(); };
   const frameLoop = (now) => {
     const to = scrollY; sc = calm || Math.abs(to - sc) > H * 3 ? to : mix(sc, to, 0.18); if (Math.abs(to - sc) < 0.3) sc = to;
     mouse.sx = mix(mouse.sx, mouse.x, 0.07); mouse.sy = mix(mouse.sy, mouse.y, 0.07);
     if (sc < hero.offsetHeight) { drawHero(sc, now); if (reel.paused && !document.hidden) play(reel); } else if (!reel.paused) reel.pause();
-    drawOwn(sc); drawWork(sc); drawProc(sc); drawSound(sc); drawToys(); drawSprites(now);
+    drawWho(sc); drawOwn(sc); drawWork(sc); drawProc(sc); drawSound(sc); drawToys(); drawSprites(now);
     if (sc > sections.at(-1).offsetTop - H && !calm) face.style.transform = `translate(${mouse.sx * 26}px,${mouse.sy * 20}px) rotate(${mouse.sx * 9}deg)`;
     requestAnimationFrame(frameLoop);
   };
@@ -344,5 +377,9 @@
   const start = () => { layout(); root.classList.add('ready'); t0 = performance.now(); requestAnimationFrame(frameLoop); if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView({ behavior: 'auto' }); } };
   const fonts = document.fonts ? Promise.all([document.fonts.load(rtl ? '900 40px Elgharib' : '900 40px "Google Sans Flex"', rtl ? 'غيّر' : 'Change'), document.fonts.ready]) : Promise.resolve();
   Promise.race([fonts, new Promise((r) => setTimeout(r, 2500))]).then(start, start);
-  if (document.fonts) document.fonts.ready.then(() => { if (root.classList.contains('ready')) { fitLines(); placeGuy(); } });
+  // a font that arrives late changes every width that was measured
+  if (document.fonts) {
+    const refit = () => { if (root.classList.contains('ready')) { fitLines(); placeGuy(); layoutWho(); layoutProc(); } };
+    document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit);
+  }
 })();

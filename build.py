@@ -3,6 +3,7 @@
 
 Edit the copy or the project list here, then run:  python3 build.py
 """
+import base64
 import html
 import json
 import re
@@ -73,6 +74,9 @@ QUOTES = [  # language, avatar, who, where, message, time
 # Raise this whenever a clip in assets/preview or assets/sound is cut again: browsers keep the old one for a month
 MEDIA = 2
 
+# First frame of the reel, already tinted, written into the page so the logo opens with a picture inside it
+LENS = "data:image/webp;base64," + base64.b64encode((ROOT / "public/assets/img/lens.webp").read_bytes()).decode()
+
 # Loudness of the voice-over in the Top Tech film, 0:29 to 0:34
 WAVE = [0.21, 0.3, 0.27, 0.27, 0.27, 0.73, 0.89, 0.92, 0.85, 0.65, 0.57, 0.33, 0.76, 0.77, 0.56, 0.48, 0.79, 0.71, 0.32, 0.24, 0.28, 0.24, 0.25, 0.3, 0.39, 0.63, 0.79, 0.57, 0.37, 1.0, 0.61, 0.49, 0.7, 0.6, 0.67, 0.62, 0.31, 0.61, 0.75, 0.49, 0.78, 0.45, 0.4, 0.33, 0.56, 0.76, 0.83, 0.7, 0.76, 0.71, 0.36, 0.29, 0.28, 0.68, 0.51, 0.7, 0.75, 0.75, 0.69, 0.72, 0.77, 0.66, 0.57, 0.64, 0.56, 0.55, 0.58, 0.59, 0.7, 0.73, 0.64, 0.74, 0.72, 0.62, 0.39, 0.71, 0.59, 0.82, 0.91, 0.82, 0.72, 0.61, 0.61, 0.81, 0.8, 0.5, 0.61, 0.51, 0.28, 0.15]
 
@@ -80,7 +84,7 @@ WAVE = [0.21, 0.3, 0.27, 0.27, 0.27, 0.73, 0.89, 0.92, 0.85, 0.65, 0.57, 0.33, 0
 def line(a, b="", stretch=True):
     """One headline line. In Arabic the kashida goes between a and b."""
     if stretch:
-        return f'<span class="ln" data-a="{a}" data-b="{b}">{a}ـــ{b}</span>'
+        return f'<span class="ln" data-a="{a}" data-b="{b}">{a}{b}</span>'
     return f'<span class="ln">{a}</span>'
 
 
@@ -103,18 +107,17 @@ L = {
         h1_lines=line("غيّر طـ", "ـريقة") + line("عـ", "ـرض") + line("منتجك أو خدمتـ", "ـك"),
         hero_sub="استوديو موشن جرافيك من الرياض والقاهرة.",
         sound_on="شغّل الصوت", sound_off="اكتم الصوت", showreel="شوريل توب تيك", watch_reel="شغّل الشوريل بالصوت", reel_caption="لقطات من شغلنا",
-        who_h="من نحن؟", who_p="توب تيك فريق عمل أونلاين متخصص في إنتاج فيديوهات الموشن جرافيك، من كونها مجرد فكرة حتى نحوّلها إلى فيديو.",
-        who_goal="هدفنا مساعدة أصحاب الشركات على تحسين طريقة عرض خدماتهم أو منتجاتهم، لكي يظهروا لعملائهم بشكل أفضل.", alt_team="فريق من ثلاثة أشخاص يناقشون فكرة أمام لوحة",
-        way_h="طريقة العمل؟",
-        way=[("الإسكريبت (السيناريو)", "أول شيء نجلس معك ونفهم منتجك أو خدمتك جيدًا، وماذا تريد تحقيقه باستخدام الفيديو، ثم نبدأ في كتابة الإسكريبت أو السيناريو."),
-             ("الفويس (التسجيل الصوتي)", "بعد أخذ الموافقة على الإسكريبت نبدأ في تسجيله وتحويله إلى صوت حقيقي، ويتم التسجيل باستخدام أحدث الأجهزة."),
-             ("الاستوري بورد (الرسومات)", "بعد أخذ الموافقة على الفويس نبدأ في تحويل الإسكريبت من كتابة إلى رسومات توضيحية، وتحويل هذه المشاهد إلى رسومات احترافية."),
-             ("التحريك والفيديو النهائي", "بعد أخذ الموافقة على الاستوري بورد يتم تحويل هذه الرسومات من مجرد رسومات ثابتة إلى رسومات متحركة، لكي تكون جذابة للمستخدمين.")],
-        about_html='نكتب الفكرة، نرسمها، ثم <mark>نحرّكها.</mark> سلّمنا أكثر من <mark>200 فيديو</mark> لأكثر من <mark>80 علامة</mark> في السعودية والخليج ومصر، ونرد على أي طلب خلال <mark>24 ساعة.</mark>',
+        who_a="من نحـ", who_b="ـن؟", who_h="من نحن؟",
+        who_html=("توب تيك فريق عمل أونلاين متخصص في إنتاج فيديوهات الموشن جرافيك، من كونها مجرد ", "فكرة", " حتى نحوّلها إلى ", "فيديو", "."),
+        who_goal="هدفنا مساعدة أصحاب الشركات على تحسين طريقة عرض خدماتهم أو منتجاتهم، لكي يظهروا لعملائهم بشكل أفضل.",
+        about_html='سلّمنا أكثر من <mark>200 فيديو</mark> لأكثر من <mark>80 علامة</mark> في السعودية والخليج ومصر، ونرد على أي طلب خلال <mark>24 ساعة.</mark>',
+        process_h="طريقة العمل؟",
+        steps=[("الإسكريـ", "ـبت", "السيناريو", "أول شيء نجلس معك ونفهم منتجك أو خدمتك جيدًا، وماذا تريد تحقيقه باستخدام الفيديو، ثم نبدأ في كتابة الإسكريبت أو السيناريو."),
+               ("الفويـ", "ـس", "التسجيل الصوتي", "بعد أخذ الموافقة على الإسكريبت نبدأ في تسجيله وتحويله إلى صوت حقيقي، ويتم التسجيل باستخدام أحدث الأجهزة."),
+               ("الاستوري بـ", "ـورد", "الرسومات", "بعد أخذ الموافقة على الفويس نبدأ في تحويل الإسكريبت من كتابة إلى رسومات توضيحية، وتحويل هذه المشاهد إلى رسومات احترافية."),
+               ("التحريـ", "ـك", "الفيديو النهائي", "بعد أخذ الموافقة على الاستوري بورد يتم تحويل هذه الرسومات من مجرد رسومات ثابتة إلى رسومات متحركة، لكي تكون جذابة للمستخدمين.")],
         work_h="من أعمالنا", play_full="شغّل الفيديو كامل",
         services_h="اضغط أي زر، وشاهد ما نحرّكه لك.",
-        process_h="من ورقة لفيديو",
-        steps=[("الإسكريبت", "نبدأ بالفكرة وبالجملة التي يجب أن تبقى في ذهن العميل."), ("التعليق الصوتي", "صوت يناسب جمهورك، والتوقيت يُبنى عليه."), ("الاستوري بورد", "نرسم المشاهد خطوطًا، وتوافق عليها قبل أي تلوين."), ("الرسم والألوان", "كل عنصر يُرسم بألوان علامتك وروحها."), ("التحريك", "نحرّك المشهد، ونضيف المؤثرات، ونسلّم بالمقاسات التي تحتاجها.")],
         script_scene="المكتب، وبجانبه نبات", script_line="يمسك التابلت ويشرح، ثم يظهر بجانبه التقرير: 100% وثلاث نجوم.", script_note="من فيلم توب تيك",
         own_h="كل لقطة بدأت بالقلم", own_p="من الاستوري بورد المرسوم باليد إلى اللقطة النهائية، في فيلم توب تيك.",
         own_sa="شغّل النسخة السعودية", own_eg="النسخة المصرية", own_link="المشروع كامل على Behance",
@@ -155,18 +158,17 @@ L = {
         h1_lines=line("Change the way", stretch=False) + line("you present", stretch=False) + line("your product", stretch=False),
         hero_sub="A motion graphics studio in Riyadh and Cairo.",
         sound_on="Sound on", sound_off="Mute", showreel="Top Tech showreel", watch_reel="Play the reel with sound", reel_caption="Shots from our films",
-        who_h="Who we are", who_p="Top Tech is an online team that specialises in motion graphics videos, from a bare idea until it becomes a film.",
-        who_goal="Our goal is to help business owners present their services and products better, so their customers see them at their best.", alt_team="A team of three discussing an idea in front of a board",
-        way_h="How we work",
-        way=[("Script", "First we sit with you to understand your product or service and what you want the video to achieve. Then we write the script."),
-             ("Voice-over", "Once you approve the script, we record it with a real voice, using up-to-date equipment."),
-             ("Storyboard", "Once you approve the voice, we turn the script from words into sketches, and the sketches into finished illustrations."),
-             ("Animation and final film", "Once you approve the storyboard, we take the drawings from still to moving, so they hold your audience.")],
-        about_html='We write the idea, draw it, then <mark>make it move.</mark> We have delivered more than <mark>200 videos</mark> for over <mark>80 brands</mark> across Saudi Arabia, the GCC and Egypt, and we answer every brief within <mark>24 hours.</mark>',
+        who_a="Who we are", who_b="", who_h="Who we are",
+        who_html=("Top Tech is an online team that specialises in motion graphics videos, from a bare ", "idea", " until it becomes a ", "film", "."),
+        who_goal="Our goal is to help business owners present their services and products better, so their customers see them at their best.",
+        about_html='We have delivered more than <mark>200 videos</mark> for over <mark>80 brands</mark> across Saudi Arabia, the GCC and Egypt, and we answer every brief within <mark>24 hours.</mark>',
+        process_h="How we work",
+        steps=[("Script", "", "The written scenario", "First we sit with you to understand your product or service and what you want the video to achieve. Then we write the script."),
+               ("Voice-over", "", "The recording", "Once you approve the script, we record it with a real voice, using up-to-date equipment."),
+               ("Storyboard", "", "The drawings", "Once you approve the voice, we turn the script from words into sketches, and the sketches into finished illustrations."),
+               ("Animation", "", "The final film", "Once you approve the storyboard, we take the drawings from still to moving, so they hold your audience.")],
         work_h="Selected work", play_full="Play the full film",
         services_h="Press a key to see what we animate.",
-        process_h="From a page to a film",
-        steps=[("Script", "We start with the idea and the one line your customer should remember."), ("Voice-over", "A voice that suits your audience, and the timing is built on it."), ("Storyboard", "Every scene is drawn in line first, and you approve it before any colour."), ("Illustration", "Each element is drawn in your brand's colours and character."), ("Animation", "We animate, add sound effects, and deliver in the sizes you need.")],
         script_scene="The office, a plant beside him", script_line="He holds the tablet and explains. The report pops up beside him: 100% and three stars.", script_note="From the Top Tech film",
         own_h="Every shot started in pencil", own_p="From the hand-drawn storyboard to the finished frame, in the Top Tech film.",
         own_sa="Play the Saudi version", own_eg="Egyptian version", own_link="Full project on Behance",
@@ -219,8 +221,15 @@ def build(lang):
     n = 0 if ar else 1
     c = dict(L[lang])
     c["v"] = str(int(time.time()))
-    c["way_html"] = "".join(f"<li><b>{i}</b><div><h3>{a}</h3><p>{b}</p></div></li>" for i, (a, b) in enumerate(c.pop("way"), 1))
-    c["steps_html"] = "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a, b in c.pop("steps"))
+    word = lambda a, b: f'<span class="kash" data-a="{a}" data-b="{b}">{a}{b}</span>'
+    plain = lambda a, b: a.rstrip("ـ") + b.lstrip("ـ")
+    c["who_word"] = word(c.pop("who_a"), c.pop("who_b"))
+    w = c.pop("who_html")
+    c["who_html"] = (f'{w[0]}<span class="nb">{w[1]}<span class="inl inl-pen"><img src="/assets/img/sk-team.webp" alt="" loading="lazy"></span></span>{w[2]}<span class="nb">{w[3]}'
+                     f'<span class="inl"><video class="lazyv" muted loop playsinline preload="none" poster="/assets/poster/f-team.jpg" data-src="/assets/preview/f-team.mp4" tabindex="-1"></video></span>{w[4]}</span>')
+    steps = c.pop("steps")
+    c["steps_html"] = "".join(f'<li><h3 aria-label="{plain(a, b)}">{word(a, b)}</h3><p><b>{l}</b>{t}</p></li>' for a, b, l, t in steps)
+    c["nums_html"] = "".join(f'<button type="button" aria-label="{i}. {plain(a, b)}"><svg aria-hidden="true"><use href="#play"/></svg><b>{i}</b></button>' for i, (a, b, *_) in enumerate(steps, 1))
     c["credits_html"] = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in c.pop("credits"))
     c["logos_html"] = "".join(f'<li><img src="/assets/clients/{s}.webp" alt="{t}" loading="lazy" width="200" height="200"></li>' for s, t in CLIENTS)
     c["quotes_html"] = "".join(
@@ -254,7 +263,7 @@ def build(lang):
     fill = lambda text, v: re.sub(r"\{\{(\w+)\}\}", lambda m: v[m.group(1)], text)
     for page in ("home", "projects", "contact"):
         tail = "" if page == "home" else "/" + page
-        p = dict(c, page=page, media_v=str(MEDIA), script="site.js" if page == "home" else "pages.js", theme=themes[page], ar_path=tail or "/", en_path="/en" + tail)
+        p = dict(c, page=page, lens_img=LENS, media_v=str(MEDIA), script="site.js" if page == "home" else "pages.js", theme=themes[page], ar_path=tail or "/", en_path="/en" + tail)
         p["title"], p["description"] = titles[page]
         p["path"], p["other_path"] = (p["ar_path"], p["en_path"]) if ar else (p["en_path"], p["ar_path"])
         p["data_json"] = json.dumps(data[page], ensure_ascii=False).replace("</", "<\\/")

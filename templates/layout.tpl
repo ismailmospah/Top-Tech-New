@@ -40,7 +40,7 @@
 <header class="nav" id="nav">
   <a class="nav-logo" href="{{home}}" aria-label="{{brand}}"><svg><use href="#logo"/></svg></a>
   <nav class="nav-links" aria-label="{{nav_label}}">
-    <a class="nav-main" href="{{projects_path}}">{{nav_work}}</a><a href="{{home}}#who">{{nav_who}}</a><a href="{{home}}#services">{{nav_services}}</a><a href="{{home}}#way">{{nav_process}}</a><a href="{{home}}#art">{{nav_art}}</a>
+    <a class="nav-main" href="{{projects_path}}">{{nav_work}}</a><a href="{{home}}#who">{{nav_who}}</a><a href="{{home}}#services">{{nav_services}}</a><a href="{{home}}#process">{{nav_process}}</a><a href="{{home}}#art">{{nav_art}}</a>
   </nav>
   <a class="nav-lang" href="{{other_path}}" lang="{{other_lang}}" hreflang="{{other_lang}}" aria-label="{{other_name}}"><span>{{other_name}}</span><b aria-hidden="true">{{other_short}}</b></a>
   <a class="btn btn-sm" href="{{contact_path}}">{{cta}}</a>
