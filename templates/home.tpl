@@ -15,6 +15,11 @@
   </div>
 </section>
 
+<section class="who" id="who">
+  <div><h2>{{who_h}}</h2><p class="who-p">{{who_p}}</p><p class="who-goal">{{who_goal}}</p></div>
+  <img src="/assets/img/team.webp" width="1400" height="872" alt="{{alt_team}}" loading="lazy">
+</section>
+
 <section class="about">
   <p class="about-text">{{about_html}}</p>
   <img class="about-guy" src="/assets/img/sit.webp" width="454" height="1000" alt="{{alt_sit}}" loading="lazy">
@@ -69,6 +74,11 @@
   </div>
 </section>
 
+<section class="way" id="way">
+  <h2>{{way_h}}</h2>
+  <ol>{{way_html}}</ol>
+</section>
+
 <section class="process" id="process">
   <div class="process-stage">
     <div class="process-copy">
@@ -77,9 +87,9 @@
     </div>
     <div class="frame" id="frame">
       <div class="lay lay-script"><p>{{script_scene}}</p><blockquote>{{script_line}}</blockquote><p>{{script_note}}</p></div>
+      <div class="lay lay-script lay-voice" aria-hidden="true"><p>{{script_scene}}</p><blockquote>{{script_line}}</blockquote><p>{{script_note}}</p><div class="wave" id="wave" dir="ltr"></div></div>
       <div class="lay lay-sketch"><img src="/assets/img/sk-plan.webp" alt="" loading="lazy"></div>
       <div class="lay lay-color"><img src="/assets/poster/f-plan.jpg" alt="" loading="lazy"></div>
-      <div class="lay lay-voice"><img src="/assets/poster/f-plan.jpg" alt="" loading="lazy"><div class="wave" id="wave" dir="ltr"></div></div>
       <div class="lay lay-motion"><video id="procV" muted loop playsinline preload="none" poster="/assets/poster/f-plan.jpg" data-src="/assets/preview/p-plan.mp4"></video></div>
       <i class="wipe" id="wipe"></i>
     </div>
@@ -103,6 +113,7 @@
 <section class="clients">
   <h2>{{clients_h}}</h2>
   <ul class="logos">{{logos_html}}</ul>
+  <div class="quotes-head"><h2>{{quotes_h}}</h2><img src="/assets/img/wink.webp" width="480" height="640" alt="" loading="lazy"></div>
   <ul class="quotes">{{quotes_html}}</ul>
 </section>
 

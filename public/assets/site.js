@@ -1,5 +1,5 @@
 (() => {
-  const { $, calm, play, film } = TT;
+  const { $, calm, play, film, sound, mv } = TT;
   const D = JSON.parse($('data').textContent);
   const root = document.documentElement;
   const rtl = root.dir === 'rtl';
@@ -52,9 +52,16 @@
     const p = (a, b) => `${(x + (a - SX) * k).toFixed(1)} ${(y + (b - SY) * k).toFixed(1)}`;
     return `path("M${p(824.67, 927.94)}L${p(824.67, 1426.89)}C${p(824.67, 1430.3)} ${p(826.8, 1433.4)} ${p(829.96, 1434.6)}L${p(844.2, 1440.2)}C${p(845.5, 1440.7)} ${p(846.9, 1440.9)} ${p(848.3, 1440.7)}C${p(877.5, 1436.8)} ${p(1197.9, 1389.7)} ${p(1211.7, 1177.1)}C${p(1212.1, 961)} ${p(848.3, 910.9)} ${p(848.3, 910.9)}C${p(848.3, 910.9)} ${p(839.4, 909.1)} ${p(830.6, 915.8)}C${p(826.8, 918.6)} ${p(824.67, 923.2)} ${p(824.67, 927.94)}Z")`;
   };
-  let rest = null;
+  let rest = null, box = null;
   const measure = () => {
     W = root.clientWidth; H = hero.querySelector('.hero-stage').clientHeight;
+    // upright phones open the reel into a whole 16:9 frame; everywhere else it fills the stage
+    const wide = W <= 820 && H > W * 1.1;
+    const bw = wide ? Math.min(W - 20, (H - 260) * 16 / 9) : W;
+    box = { w: bw, h: wide ? (bw * 9) / 16 : H, y: wide ? H * 0.52 : H / 2 };
+    hero.classList.toggle('reel-wide', wide);
+    lens.style.width = box.w + 'px'; lens.style.height = box.h + 'px';
+    hero.style.setProperty('--reel-top', box.y - box.h / 2 + 'px'); hero.style.setProperty('--reel-end', box.y + box.h / 2 + 'px');
     const s = hero.querySelector('.hero-stage').getBoundingClientRect(), r = word.getBoundingClientRect();
     const u = r.width / 1486;
     rest = { x: r.left - s.left + (SX - 338) * u, y: r.top - s.top + (SY - 617) * u, h: SH * u, u };
@@ -74,14 +81,14 @@
     const intro = calm ? 1 : clamp((now - t0) / 1100);
     const pop = calm ? 1 : clamp(back(clamp((intro - 0.12) / 0.88)), 0, 1.2);
     const e = inOut(span(p, 0.02, 0.72));
-    const k0 = H / SH, k1 = Math.max((3 * W) / SW, (2.8 * H) / SH);
-    const rs = (rest.h / H) * Math.max(pop, 0.001);
+    const { w: bw, h: bh } = box, k0 = bh / SH, k1 = Math.max((3 * bw) / SW, (2.8 * bh) / SH);
+    const rs = (rest.h / bh) * Math.max(pop, 0.001);
     // one continuous zoom: the layer scales up to full size first, after that only the shape keeps growing
     const size = k0 * rs * Math.pow(k1 / (k0 * rs), e), s = Math.min(1, size / k0), k = size / s;
     const m = inOut(clamp(e / (Math.log(1 / rs) / Math.log(k1 / (k0 * rs)))));
-    const lx = (q) => W / 2 - 0.38 * SW * q, ly = (q) => H / 2 - 0.5 * SH * q;
-    const cx = mix(rest.x + 0.38 * SW * k0 * rs, W / 2, m), cy = mix(rest.y + rest.h / 2, H / 2, m);
-    lens.style.transform = `translate(${cx - (W / 2) * s}px,${cy - (H / 2) * s}px) scale(${s})`;
+    const lx = (q) => bw / 2 - 0.38 * SW * q, ly = (q) => bh / 2 - 0.5 * SH * q;
+    const cx = mix(rest.x + 0.38 * SW * k0 * rs, W / 2, m), cy = mix(rest.y + rest.h / 2, box.y, m);
+    lens.style.transform = `translate(${cx - (bw / 2) * s}px,${cy - (bh / 2) * s}px) scale(${s})`;
     lens.style.clipPath = e > 0.995 ? 'none' : shape(lx(k), ly(k), k);
     tint.style.opacity = 1 - span(e, 0.05, 0.5);
     // letters start closed, the shape pushes them apart, then scroll throws them off stage
@@ -164,7 +171,7 @@
   const swapIn = (box, id) => {
     const l = el('div', 'layer', box);
     const im = el('img', '', l); im.src = `/assets/poster/${id}.jpg`; im.alt = '';
-    if (!calm) { const v = el('video', '', l); v.muted = v.loop = v.playsInline = true; v.style.opacity = 0; v.src = `/assets/preview/${id}.mp4`; v.addEventListener('playing', () => { v.style.opacity = 1; }, { once: true }); play(v); }
+    if (!calm) { const v = el('video', '', l); v.muted = v.loop = v.playsInline = true; v.style.opacity = 0; v.src = `/assets/preview/${id}.mp4${mv}`; v.addEventListener('playing', () => { v.style.opacity = 1; }, { once: true }); play(v); }
     const old = [...box.querySelectorAll('.layer')].slice(0, -1);
     setTimeout(() => old.forEach((o) => { const v = o.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } o.remove(); }), 700);
   };
@@ -221,8 +228,10 @@
   new IntersectionObserver(([x]) => {
     servicesOn = x.isIntersecting;
     if (servicesOn && cur < 0) press(0);
-    clearInterval(auto);
-    if (servicesOn && !calm) auto = setInterval(() => { if (!touched) press((cur + 1) % keys.length); }, 5000);
+    clearTimeout(auto);
+    // with the sound on, every clip gets to finish its line
+    const next = () => { auto = setTimeout(() => { if (!touched) press((cur + 1) % keys.length); next(); }, sound.live() ? 7400 : 5000); };
+    if (servicesOn && !calm) next();
   }, { threshold: 0.35 }).observe(services);
 
   /* ------------------------------------------------ process: one frame, five states */
@@ -245,7 +254,7 @@
     if (edge >= 0) wipe.style.transform = `translateX(${(rtl ? 1 - edge : edge) * fw - 4}px)`;
     const now = clamp(Math.floor(q + 0.1), 0, lays.length - 1);
     if (now !== step) { step = now; steps.forEach((s, i) => s.classList.toggle('on', i === now)); if (now === 4) play(procV); else procV.pause(); }
-    const vo = span(q, 3.05, 3.85) * bars.length;
+    const said = sound.at('voice'), vo = (said === null ? span(q, 1.05, 1.85) : said) * bars.length;
     bars.forEach((b, i) => b.classList.toggle('on', i < vo));
   };
 
@@ -304,6 +313,19 @@
   brief.addEventListener('input', drawWa); drawWa();
   wa.addEventListener('click', () => { if (window.fbq) fbq('track', 'Lead'); if (window.gtag) gtag('event', 'generate_lead', { method: 'whatsapp' }); if (window.ttq) ttq.track('Contact'); });
 
+  /* ------------------------------------------------ sound: the film in front of the visitor speaks */
+  const front = (box) => () => box.querySelector('.layer:last-child video');
+  const inFront = (n, y) => y > n.offsetTop - H * 0.35 && y < n.offsetTop + n.offsetHeight - H * 0.6;
+  const drawSound = (y) => {
+    if (y > (hero.offsetHeight - H) * 0.5 && y < hero.offsetHeight - H * 0.45) sound.cue('reel', 'reel', null, true);
+    else if (inFront(own, y)) { const i = Math.round(clamp((y - own.offsetTop) / (own.offsetHeight - H)) * (shots.length - 1)); sound.cue('own' + i, shots[i].dataset.src.match(/([\w-]+)\.mp4/)[1], () => shots[i]); }
+    else if (active >= 0 && inFront(work, y)) sound.cue('work' + active, D.projects[active].id, front(monitor));
+    else if (cur >= 0 && servicesOn) sound.cue('key' + cur, 'k-' + D.services[cur].id, front($('screenV')));
+    else if (step === 1 && inFront(proc, y)) sound.cue('voice', 'p-plan');
+    else if (step === 4 && inFront(proc, y)) sound.cue('motion', 'p-plan', () => procV);
+    else sound.cue(null);
+  };
+
   const sections = [...document.querySelectorAll('main>section')];
   let sc = scrollY;
   const layout = () => { measure(); layoutOwn(); layoutWork(); fitLines(); placeGuy(); };
@@ -311,7 +333,7 @@
     const to = scrollY; sc = calm || Math.abs(to - sc) > H * 3 ? to : mix(sc, to, 0.18); if (Math.abs(to - sc) < 0.3) sc = to;
     mouse.sx = mix(mouse.sx, mouse.x, 0.07); mouse.sy = mix(mouse.sy, mouse.y, 0.07);
     if (sc < hero.offsetHeight) { drawHero(sc, now); if (reel.paused && !document.hidden) play(reel); } else if (!reel.paused) reel.pause();
-    drawOwn(sc); drawWork(sc); drawProc(sc); drawToys(); drawSprites(now);
+    drawOwn(sc); drawWork(sc); drawProc(sc); drawSound(sc); drawToys(); drawSprites(now);
     if (sc > sections.at(-1).offsetTop - H && !calm) face.style.transform = `translate(${mouse.sx * 26}px,${mouse.sy * 20}px) rotate(${mouse.sx * 9}deg)`;
     requestAnimationFrame(frameLoop);
   };

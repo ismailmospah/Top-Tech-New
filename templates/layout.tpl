@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{lang}}" dir="{{dir}}">
+<html lang="{{lang}}" dir="{{dir}}" data-m="{{media_v}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,400..1000,0..100&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,400..1000,0..100&display=swap" rel="stylesheet"{{font_async}}>
 {{font_preload}}
 <link rel="stylesheet" href="/assets/site.css?v={{v}}">
 <script>document.documentElement.classList.add('js')</script>
@@ -40,7 +40,7 @@
 <header class="nav" id="nav">
   <a class="nav-logo" href="{{home}}" aria-label="{{brand}}"><svg><use href="#logo"/></svg></a>
   <nav class="nav-links" aria-label="{{nav_label}}">
-    <a class="nav-main" href="{{projects_path}}">{{nav_work}}</a><a href="{{home}}#services">{{nav_services}}</a><a href="{{home}}#process">{{nav_process}}</a><a href="{{home}}#art">{{nav_art}}</a>
+    <a class="nav-main" href="{{projects_path}}">{{nav_work}}</a><a href="{{home}}#who">{{nav_who}}</a><a href="{{home}}#services">{{nav_services}}</a><a href="{{home}}#way">{{nav_process}}</a><a href="{{home}}#art">{{nav_art}}</a>
   </nav>
   <a class="nav-lang" href="{{other_path}}" lang="{{other_lang}}" hreflang="{{other_lang}}" aria-label="{{other_name}}"><span>{{other_name}}</span><b aria-hidden="true">{{other_short}}</b></a>
   <a class="btn btn-sm" href="{{contact_path}}">{{cta}}</a>
@@ -60,6 +60,8 @@
   <a class="foot-logo" href="#top" aria-label="{{to_top}}"><svg viewBox="338 617 1486 1084"><use href="#logo" x="338" y="617" width="1486" height="1084"/></svg></a>
 </footer>
 
+
+<button class="snd" id="snd" type="button" data-on="{{sound_on}}" data-off="{{sound_off}}" aria-label="{{sound_on}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M11 5 6.5 9H3v6h3.5L11 19z"/><g class="snd-w"><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.4a8 8 0 0 1 0 11.2"/></g><path class="snd-x" d="m15.5 9.5 5 5m0-5-5 5"/></svg><span aria-hidden="true">{{sound_on}}</span></button>
 
 <dialog class="film" id="film" aria-label="{{watch_reel}}"><button class="film-x" type="button" id="filmX">{{close}}</button><video id="filmV" controls playsinline></video></dialog>
 
